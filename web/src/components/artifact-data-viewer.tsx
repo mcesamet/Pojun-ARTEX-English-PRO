@@ -69,7 +69,7 @@ export function ArtifactDataCells({ data, loading, error }: { data: DataPreview 
   if (loading) {
     return (
       <div className="flex items-center justify-center gap-2 py-10 text-muted-foreground text-sm">
-        <Loader2Icon className="size-4 animate-spin" /> 加载中…
+        <Loader2Icon className="size-4 animate-spin" /> Loading…
       </div>
     );
   }
@@ -84,9 +84,9 @@ export function ArtifactDataCells({ data, loading, error }: { data: DataPreview 
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2 text-muted-foreground text-xs">
           <span>
-            共 {data.total_rows} 行{data.truncated ? "（预览前 100 行）" : ""}
+            {data.total_rows} row(s){data.truncated ? " (showing the first 100)" : ""}
           </span>
-          <span>· {columns.length} 列</span>
+          <span>· {columns.length} column(s)</span>
         </div>
         <div className="max-h-[58vh] overflow-auto rounded-md border">
           <table className="w-full border-collapse text-xs">
@@ -120,7 +120,7 @@ export function ArtifactDataCells({ data, loading, error }: { data: DataPreview 
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="text-muted-foreground text-xs">共 {data.total_rows} 行{data.truncated ? "（预览前 200 行）" : ""}</div>
+      <div className="text-muted-foreground text-xs">{data.total_rows} row(s){data.truncated ? " (showing the first 200)" : ""}</div>
       <pre className="max-h-[58vh] overflow-auto rounded-md border bg-muted/30 p-3 font-mono text-xs whitespace-pre-wrap">
         {data.text}
       </pre>
@@ -155,7 +155,7 @@ export function ArtifactDataViewerDialog({
           <div className="flex justify-end">
             <Button size="sm" variant="outline" asChild>
               <a href={`${api.artifactUrl(taskId, artifact.id)}?download=1`}>
-                <DownloadIcon data-icon="inline-start" /> 下载原件
+                <DownloadIcon data-icon="inline-start" /> Download original
               </a>
             </Button>
           </div>

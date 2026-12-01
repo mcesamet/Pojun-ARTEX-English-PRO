@@ -90,24 +90,24 @@ function scopeValue(row: TaskScopeRow): string {
   if (row.value) return row.value;
   if (row.domain) return row.domain;
   if (row.net) return row.net;
-  if (row.company_id) return row.company_name?.trim() ? row.company_name : `企业 #${row.company_id}`;
+  if (row.company_id) return row.company_name?.trim() ? row.company_name : `Company #${row.company_id}`;
   return "—";
 }
 
 const SCOPE_KIND_LABELS: Record<TaskScopeRow["kind"], string> = {
-  company: "公司",
-  root_domain: "根域名",
-  subdomain: "子域名",
+  company: "Company",
+  root_domain: "Root domain",
+  subdomain: "Subdomain",
   ip: "IP",
-  cidr: "网段",
+  cidr: "CIDR range",
   icp: "ICP",
-  keyword: "关键词",
+  keyword: "Keyword",
 };
 
 const SCOPE_SOURCE_LABELS: Record<TaskScopeRow["source"], string> = {
-  auto: "自动",
+  auto: "Automatic",
   agent: "Agent",
-  manual: "手动",
+  manual: "Manual",
 };
 
 function StatCard({
@@ -214,7 +214,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       setGoalVuln("");
       await loadGoals();
     } catch (e) {
-      setGoalErr(e instanceof Error ? e.message : "添加失败");
+      setGoalErr(e instanceof Error ? e.message : "Failed to add");
     } finally {
       setGoalBusy(false);
     }
@@ -242,7 +242,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       cancelEditGoal();
       await loadGoals();
     } catch (e) {
-      setGoalErr(e instanceof Error ? e.message : "保存失败");
+      setGoalErr(e instanceof Error ? e.message : "Failed to save");
     } finally {
       setGoalBusy(false);
     }
@@ -276,7 +276,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       setConText("");
       await loadConstraints();
     } catch (e) {
-      setConErr(e instanceof Error ? e.message : "添加失败");
+      setConErr(e instanceof Error ? e.message : "Failed to add");
     } finally {
       setConBusy(false);
     }
@@ -304,7 +304,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       cancelEditConstraint();
       await loadConstraints();
     } catch (e) {
-      setConErr(e instanceof Error ? e.message : "保存失败");
+      setConErr(e instanceof Error ? e.message : "Failed to save");
     } finally {
       setConBusy(false);
     }
@@ -329,7 +329,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       setScopeValueInput("");
       await loadScope();
     } catch (e) {
-      setScopeErr(e instanceof Error ? e.message : "添加失败");
+      setScopeErr(e instanceof Error ? e.message : "Failed to add");
     } finally {
       setScopeBusy(false);
     }
@@ -467,16 +467,16 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <TargetIcon className="size-4 text-primary" /> 任务描述与目标
+            <TargetIcon className="size-4 text-primary" /> Task description and goal
           </CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
-            <div className="font-medium text-muted-foreground text-xs">描述</div>
+            <div className="font-medium text-muted-foreground text-xs">Description</div>
             <p className="whitespace-pre-wrap break-words text-sm">{task?.description?.trim() || "—"}</p>
           </div>
           <div className="flex flex-col gap-1.5">
-            <div className="font-medium text-muted-foreground text-xs">目标</div>
+            <div className="font-medium text-muted-foreground text-xs">Goal</div>
             <p className="whitespace-pre-wrap break-words text-sm">{task?.goal?.trim() || "—"}</p>
           </div>
         </CardContent>
@@ -493,9 +493,9 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <ListChecksIcon className="size-4 text-primary" /> 目标管理
+            <ListChecksIcon className="size-4 text-primary" /> Goal management
             <span className="font-normal text-muted-foreground text-xs">
-              （最终可核验的目标，共 {goals.length} 条；新增/修改会通知规划者并复活任务）
+              (Verifiable outcomes, {goals.length} total; adding or editing notifies the planner and resumes the task)
             </span>
           </CardTitle>
         </CardHeader>
@@ -504,7 +504,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
           <div className="flex flex-wrap items-center gap-2">
             <Input
               className="h-7 min-w-56 flex-1 text-sm"
-              placeholder="新增目标，如『拿到管理员账号的越权访问』"
+              placeholder="Add a goal, e.g. verify unauthorized access to an administrator account"
               value={goalText}
               onChange={(e) => setGoalText(e.target.value)}
               onKeyDown={(e) => {
@@ -514,7 +514,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
             />
             <Input
               className="h-7 w-32 text-sm"
-              placeholder="漏洞类(可选)"
+              placeholder="Finding type (optional)"
               value={goalVuln}
               onChange={(e) => setGoalVuln(e.target.value)}
               onKeyDown={(e) => {
@@ -523,7 +523,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
               disabled={goalBusy}
             />
             <Button size="sm" variant="outline" disabled={goalBusy || !goalText.trim()} onClick={() => void addGoal()}>
-              <PlusIcon className="size-3.5" /> 添加
+              <PlusIcon className="size-3.5" /> Add
             </Button>
             {goalErr && <span className="text-red-500 text-xs">{goalErr}</span>}
           </div>
@@ -546,7 +546,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
                     />
                     <Input
                       className="h-7 w-32 text-sm"
-                      placeholder="漏洞类(可选)"
+                      placeholder="Finding type (optional)"
                       value={editVuln}
                       onChange={(e) => setEditVuln(e.target.value)}
                       onKeyDown={(e) => {
@@ -606,7 +606,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
               )}
             </div>
           ) : (
-            <p className="text-muted-foreground text-sm">暂无目标，添加后规划者会据此派发探索意图并判定达成。</p>
+            <p className="text-muted-foreground text-sm">No goals yet. The planner uses goals to assign exploration intents and determine completion.</p>
           )}
         </CardContent>
       </Card>
@@ -616,9 +616,9 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <ShieldAlertIcon className="size-4 text-amber-500" /> 操作约束
+            <ShieldAlertIcon className="size-4 text-amber-500" /> Operational constraints
             <span className="font-normal text-muted-foreground text-xs">
-              （框定 planner/worker 的探索边界，共 {constraints.length} 条；改动下一轮规划生效）
+              (Define planner/worker exploration boundaries, {constraints.length} total; changes take effect next planning round)
             </span>
           </CardTitle>
         </CardHeader>
@@ -630,12 +630,12 @@ export function OverviewTab({ taskId }: { taskId: string }) {
               value={conKind}
               onChange={(e) => setConKind(e.target.value as TaskConstraint["kind"])}
             >
-              <NativeSelectOption value="deny">禁止</NativeSelectOption>
-              <NativeSelectOption value="allow">允许</NativeSelectOption>
+              <NativeSelectOption value="deny">Deny</NativeSelectOption>
+              <NativeSelectOption value="allow">Allow</NativeSelectOption>
             </NativeSelect>
             <Input
               className="h-7 min-w-56 flex-1 text-sm"
-              placeholder="一条操作约束，如『仅测当前端口，不扫其他端口』"
+              placeholder="A constraint, e.g. test only the current port; do not scan others"
               value={conText}
               onChange={(e) => setConText(e.target.value)}
               onKeyDown={(e) => {
@@ -649,7 +649,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
               disabled={conBusy || !conText.trim()}
               onClick={() => void addConstraint()}
             >
-              <PlusIcon className="size-3.5" /> 添加
+              <PlusIcon className="size-3.5" /> Add
             </Button>
             {conErr && <span className="text-red-500 text-xs">{conErr}</span>}
           </div>
@@ -664,8 +664,8 @@ export function OverviewTab({ taskId }: { taskId: string }) {
                       value={editConKind}
                       onChange={(e) => setEditConKind(e.target.value as TaskConstraint["kind"])}
                     >
-                      <NativeSelectOption value="deny">禁止</NativeSelectOption>
-                      <NativeSelectOption value="allow">允许</NativeSelectOption>
+                      <NativeSelectOption value="deny">Deny</NativeSelectOption>
+                      <NativeSelectOption value="allow">Allow</NativeSelectOption>
                     </NativeSelect>
                     <Input
                       className="h-7 min-w-56 flex-1 text-sm"
@@ -706,7 +706,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
                           : "bg-red-500/15 text-red-600 dark:text-red-400"
                       }`}
                     >
-                      {c.kind === "allow" ? "允许" : "禁止"}
+                      {c.kind === "allow" ? "Allow" : "Deny"}
                     </span>
                     <span className="min-w-0 flex-1 break-words">{c.text}</span>
                     <Button
@@ -733,7 +733,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
             </div>
           ) : (
             <p className="text-muted-foreground text-sm">
-              暂无操作约束。建任务时会自动从描述/目标抽取；也可在此手动增删改，用来框定「允许/禁止做哪些操作」。
+              No operational constraints. They are extracted from the description and goal when a task is created, or can be managed here to define allowed and prohibited actions.
             </p>
           )}
         </CardContent>
@@ -743,8 +743,8 @@ export function OverviewTab({ taskId }: { taskId: string }) {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <TargetIcon className="size-4 text-emerald-500" /> 资产测试覆盖度
-              <span className="font-normal text-muted-foreground text-xs">（粗估，仅供参考）</span>
+              <TargetIcon className="size-4 text-emerald-500" /> Asset test coverage
+              <span className="font-normal text-muted-foreground text-xs">(Estimate)</span>
             </CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
@@ -753,7 +753,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
                 {coverage.pct != null ? `${Math.round(coverage.pct * 100)}%` : "—"}
               </span>
               <span className="text-muted-foreground text-sm">
-                已测 {coverage.tested} / 范围内 {coverage.denominator}
+                Tested {coverage.tested} / In scope {coverage.denominator}
               </span>
             </div>
             {coverage.pct != null && <Progress value={Math.round(coverage.pct * 100)} />}
@@ -776,9 +776,9 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <CoinsIcon className="size-4 text-amber-500" /> LLM Token 用量
+            <CoinsIcon className="size-4 text-amber-500" /> LLM token usage
             <span className="font-normal text-muted-foreground text-xs">
-              （按模型统计{tokenTotals.calls > 0 ? `，共 ${tokenTotals.calls} 次调用` : ""}）
+              (By model{tokenTotals.calls > 0 ? ` · ${tokenTotals.calls} calls` : ""})
             </span>
           </CardTitle>
         </CardHeader>
@@ -788,19 +788,19 @@ export function OverviewTab({ taskId }: { taskId: string }) {
               {/* 合计总览 */}
               <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
                 <span className="tabular-nums">
-                  <span className="text-muted-foreground">输入 </span>
+                  <span className="text-muted-foreground">Input </span>
                   <span className="font-semibold">{fmtTokens(tokenTotals.input)}</span>
                 </span>
                 <span className="tabular-nums">
-                  <span className="text-muted-foreground">输出 </span>
+                  <span className="text-muted-foreground">Output </span>
                   <span className="font-semibold">{fmtTokens(tokenTotals.output)}</span>
                 </span>
                 <span className="tabular-nums">
-                  <span className="text-muted-foreground">缓存读 </span>
+                  <span className="text-muted-foreground">Cache read </span>
                   <span className="font-semibold">{fmtTokens(tokenTotals.cacheRead)}</span>
                 </span>
                 <span className="tabular-nums">
-                  <span className="text-muted-foreground">缓存命中率 </span>
+                  <span className="text-muted-foreground">Cache hit rate </span>
                   <span className="font-semibold text-emerald-500">
                     {cacheHitRate(tokenTotals.cacheRead, tokenTotals.input)}
                   </span>
@@ -811,12 +811,12 @@ export function OverviewTab({ taskId }: { taskId: string }) {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b text-left text-muted-foreground text-xs">
-                      <th className="py-1.5 pr-3 font-medium">模型</th>
-                      <th className="py-1.5 pr-3 text-right font-medium">调用</th>
-                      <th className="py-1.5 pr-3 text-right font-medium">输入</th>
-                      <th className="py-1.5 pr-3 text-right font-medium">输出</th>
-                      <th className="py-1.5 pr-3 text-right font-medium">缓存读</th>
-                      <th className="py-1.5 text-right font-medium">命中率</th>
+                      <th className="py-1.5 pr-3 font-medium">Model</th>
+                      <th className="py-1.5 pr-3 text-right font-medium">Calls</th>
+                      <th className="py-1.5 pr-3 text-right font-medium">Input</th>
+                      <th className="py-1.5 pr-3 text-right font-medium">Output</th>
+                      <th className="py-1.5 pr-3 text-right font-medium">Cache read</th>
+                      <th className="py-1.5 text-right font-medium">Hit rate</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -839,7 +839,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
               </div>
             </>
           ) : (
-            <p className="text-muted-foreground text-sm">暂无 LLM 用量（任务尚未产生调用，或记录仍在写入）。</p>
+            <p className="text-muted-foreground text-sm">No LLM usage yet. The task may not have made any calls, or records may still be writing.</p>
           )}
         </CardContent>
       </Card>
@@ -847,9 +847,9 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <ShieldCheckIcon className="size-4 text-emerald-500" /> 测试范围
+            <ShieldCheckIcon className="size-4 text-emerald-500" /> Test scope
             <span className="font-normal text-muted-foreground text-xs">
-              （覆盖度分母 + 授权边界，共 {scope.length} 条）
+              (Coverage denominator and authorization boundary, {scope.length} total)
             </span>
           </CardTitle>
         </CardHeader>
@@ -861,26 +861,26 @@ export function OverviewTab({ taskId }: { taskId: string }) {
               value={scopeKind}
               onChange={(e) => setScopeKind(e.target.value as TaskScopeRow["kind"])}
             >
-              <NativeSelectOption value="root_domain">根域名</NativeSelectOption>
-              <NativeSelectOption value="subdomain">子域名</NativeSelectOption>
+              <NativeSelectOption value="root_domain">Root domain</NativeSelectOption>
+              <NativeSelectOption value="subdomain">Subdomain</NativeSelectOption>
               <NativeSelectOption value="ip">IP</NativeSelectOption>
-              <NativeSelectOption value="cidr">网段</NativeSelectOption>
+              <NativeSelectOption value="cidr">CIDR range</NativeSelectOption>
               <NativeSelectOption value="icp">ICP</NativeSelectOption>
-              <NativeSelectOption value="keyword">关键词</NativeSelectOption>
-              <NativeSelectOption value="company">公司</NativeSelectOption>
+              <NativeSelectOption value="keyword">Keyword</NativeSelectOption>
+              <NativeSelectOption value="company">Company</NativeSelectOption>
             </NativeSelect>
             <Input
               className="h-7 w-56 text-sm"
               placeholder={
                 scopeKind === "company"
-                  ? "公司名或 id"
+                  ? "Company name or ID"
                   : scopeKind === "ip" || scopeKind === "cidr"
-                    ? "如 10.0.0.1 或 10.0.0.0/24"
+                    ? "e.g. 10.0.0.1 or 10.0.0.0/24"
                     : scopeKind === "icp"
-                      ? "如 京ICP备12345678号-1"
+                      ? "e.g. ICP record number"
                       : scopeKind === "keyword"
-                        ? "如 企业名称关键词"
-                        : "如 example.com"
+                        ? "e.g. company keyword"
+                        : "e.g. example.com"
               }
               value={scopeValueInput}
               onChange={(e) => setScopeValueInput(e.target.value)}
@@ -895,7 +895,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
               disabled={scopeBusy || !scopeValueInput.trim()}
               onClick={() => void addScope()}
             >
-              <PlusIcon className="size-3.5" /> 添加
+              <PlusIcon className="size-3.5" /> Add
             </Button>
             {scopeErr && <span className="text-red-500 text-xs">{scopeErr}</span>}
           </div>
@@ -919,13 +919,13 @@ export function OverviewTab({ taskId }: { taskId: string }) {
                       <Trash2Icon className="size-3.5 text-red-500" />
                     </Button>
                   ) : (
-                    <span className="shrink-0 text-muted-foreground text-xs">继承</span>
+                    <span className="shrink-0 text-muted-foreground text-xs">Inherited</span>
                   )}
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-muted-foreground text-sm">暂无测试范围，添加后可作为资产覆盖度的分母。</p>
+            <p className="text-muted-foreground text-sm">No test scope yet. Add entries to use them as the asset coverage denominator.</p>
           )}
         </CardContent>
       </Card>
@@ -933,12 +933,12 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <ActivityIcon className="size-4 text-blue-500" /> 心跳
+            <ActivityIcon className="size-4 text-blue-500" /> Heartbeat
           </CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div>
-            <div className="text-muted-foreground text-xs">引擎态</div>
+            <div className="text-muted-foreground text-xs">Engine state</div>
             <StatusBadge
               domain="engine"
               value={stats?.engine_mode ?? task?.engine_mode ?? "idle"}
@@ -947,28 +947,28 @@ export function OverviewTab({ taskId }: { taskId: string }) {
             />
           </div>
           <div>
-            <div className="text-muted-foreground text-xs">运行中 Worker</div>
+            <div className="text-muted-foreground text-xs">Active workers</div>
             <div className="mt-1 font-semibold text-lg tabular-nums">{running.length}</div>
           </div>
           <div>
-            <div className="text-muted-foreground text-xs">最近活动</div>
+            <div className="text-muted-foreground text-xs">Last activity</div>
             <div className="mt-1 inline-flex items-center gap-1 text-sm">
               <ClockIcon className="size-3.5" />
-              {task?.last_activity ? new Date(task.last_activity).toLocaleTimeString("zh-CN") : "—"}
+              {task?.last_activity ? new Date(task.last_activity).toLocaleTimeString("en-US") : "—"}
             </div>
           </div>
           <div>
             <div className="text-muted-foreground text-xs">
-              目标 {task?.goals_met ?? 0}/{task?.goals_total ?? 0}
+              Goals {task?.goals_met ?? 0}/{task?.goals_total ?? 0}
             </div>
             <Progress value={goalsPct} className="mt-2" />
           </div>
           {task?.completed_unix && task.completed_unix > 0 ? (
             <div>
-              <div className="text-muted-foreground text-xs">完成时间</div>
+              <div className="text-muted-foreground text-xs">Completed at</div>
               <div className="mt-1 inline-flex items-center gap-1 text-sm">
                 <ClockIcon className="size-3.5" />
-                {new Date(task.completed_unix * 1000).toLocaleString("zh-CN")}
+                {new Date(task.completed_unix * 1000).toLocaleString("en-US")}
               </div>
             </div>
           ) : null}
@@ -980,7 +980,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-sm">
-              <TargetIcon className="size-4" /> 进行中意图
+              <TargetIcon className="size-4" /> Active intents
             </CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
@@ -990,32 +990,32 @@ export function OverviewTab({ taskId }: { taskId: string }) {
                 <span className="min-w-0 flex-1 truncate">{i.payload}</span>
               </div>
             ))}
-            {running.length === 0 && <p className="text-muted-foreground text-sm">暂无进行中意图</p>}
+            {running.length === 0 && <p className="text-muted-foreground text-sm">No active intents</p>}
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-sm">
-              <AlertTriangleIcon className="size-4 text-amber-500" /> 需要关注
+              <AlertTriangleIcon className="size-4 text-amber-500" /> Needs attention
             </CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-3 text-sm">
             <div>
               <div className="font-semibold text-2xl text-red-600 tabular-nums">{taskFindings.length}</div>
-              <div className="text-muted-foreground text-xs">确认漏洞</div>
+              <div className="text-muted-foreground text-xs">Confirmed findings</div>
             </div>
             <div>
               <div className="font-semibold text-2xl text-blue-600 tabular-nums">{running.length}</div>
-              <div className="text-muted-foreground text-xs">执行中</div>
+              <div className="text-muted-foreground text-xs">Running</div>
             </div>
             <div>
               <div className="font-semibold text-2xl tabular-nums">{open.length}</div>
-              <div className="text-muted-foreground text-xs">frontier 待领</div>
+              <div className="text-muted-foreground text-xs">Open frontier</div>
             </div>
             <div>
               <div className="font-semibold text-2xl text-red-600 tabular-nums">{blocked.length}</div>
-              <div className="text-muted-foreground text-xs">被拦意图</div>
+              <div className="text-muted-foreground text-xs">Blocked intents</div>
             </div>
           </CardContent>
         </Card>
@@ -1023,7 +1023,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-sm">
-              <BugIcon className="size-4 text-red-500" /> 最近发现
+              <BugIcon className="size-4 text-red-500" /> Recent findings
             </CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
@@ -1033,7 +1033,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
                 <span className="min-w-0 flex-1 truncate">{f.summary}</span>
               </div>
             ))}
-            {taskFindings.length === 0 && <p className="text-muted-foreground text-sm">暂无发现</p>}
+            {taskFindings.length === 0 && <p className="text-muted-foreground text-sm">No findings yet</p>}
           </CardContent>
         </Card>
       </div>
@@ -1044,12 +1044,12 @@ export function OverviewTab({ taskId }: { taskId: string }) {
         <Card className="border-red-500/30">
           <CardHeader className="flex-row items-center justify-between gap-2 space-y-0">
             <CardTitle className="flex items-center gap-2 text-sm">
-              <AlertTriangleIcon className="size-4 text-red-500" /> 被拦/出错意图
-              <span className="font-normal text-muted-foreground text-xs">（共 {blocked.length} 条，可重跑）</span>
+              <AlertTriangleIcon className="size-4 text-red-500" /> Blocked / failed intents
+              <span className="font-normal text-muted-foreground text-xs">({blocked.length} total; can be rerun)</span>
             </CardTitle>
             <Button size="sm" variant="outline" disabled={rerunning.has("__all__")} onClick={() => void rerunAll()}>
               <RefreshCwIcon className={`size-3.5 ${rerunning.has("__all__") ? "animate-spin" : ""}`} />
-              全部重跑
+              Rerun all
             </Button>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
@@ -1065,13 +1065,13 @@ export function OverviewTab({ taskId }: { taskId: string }) {
                   onClick={() => void rerunOne(i.id)}
                 >
                   <RefreshCwIcon className={`size-3 ${rerunning.has(i.id) ? "animate-spin" : ""}`} />
-                  重跑
+                  Rerun
                 </Button>
               </div>
             ))}
             {blocked.length > 20 && (
               <p className="text-muted-foreground text-xs">
-                仅显示前 20 条，点「全部重跑」处理剩余 {blocked.length - 20} 条。
+                Showing the first 20. Select “Rerun all” to process the remaining {blocked.length - 20}.
               </p>
             )}
           </CardContent>
@@ -1080,22 +1080,22 @@ export function OverviewTab({ taskId }: { taskId: string }) {
 
       {/* Stat cards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <StatCard label="待领意图" value={open.length} icon={ShieldCheckIcon} sub="frontier 开放" />
-        <StatCard label="确认发现" value={taskFindings.length} icon={BugIcon} sub="本任务" />
-        <StatCard label="意图总数" value={intents.length} icon={AlertTriangleIcon} sub="本任务全部意图" />
+        <StatCard label="Open intents" value={open.length} icon={ShieldCheckIcon} sub="Open frontier" />
+        <StatCard label="Confirmed findings" value={taskFindings.length} icon={BugIcon} sub="This task" />
+        <StatCard label="Total intents" value={intents.length} icon={AlertTriangleIcon} sub="All intents in this task" />
       </div>
     </div>
   );
 }
 
 const TASK_RULE_KIND_OPTIONS: { value: AssetInterceptKind; label: string; placeholder: string }[] = [
-  { value: "exact_domain", label: "域名(全等)", placeholder: "example.com" },
-  { value: "exact_ip", label: "IP(全等)", placeholder: "203.0.113.10" },
-  { value: "exact_url", label: "URL(全等)", placeholder: "https://example.com/login" },
-  { value: "fuzzy_domain", label: "域名(模糊)", placeholder: ".example" },
-  { value: "fuzzy_ip", label: "IP(模糊)", placeholder: "203.0.113." },
-  { value: "fuzzy_url", label: "URL(模糊)", placeholder: "/admin" },
-  { value: "cidr", label: "CIDR 网段", placeholder: "192.168.0.0/16" },
+  { value: "exact_domain", label: "Domain (exact)", placeholder: "example.com" },
+  { value: "exact_ip", label: "IP (exact)", placeholder: "203.0.113.10" },
+  { value: "exact_url", label: "URL (exact)", placeholder: "https://example.com/login" },
+  { value: "fuzzy_domain", label: "Domain (fuzzy)", placeholder: ".example" },
+  { value: "fuzzy_ip", label: "IP (fuzzy)", placeholder: "203.0.113." },
+  { value: "fuzzy_url", label: "URL (fuzzy)", placeholder: "/admin" },
+  { value: "cidr", label: "CIDR range", placeholder: "192.168.0.0/16" },
 ];
 
 const TASK_RULE_KIND_LABEL: Record<AssetInterceptKind, string> = Object.fromEntries(
@@ -1206,9 +1206,9 @@ function TaskInterceptRulesCard({ taskId }: { taskId: string }) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <ShieldCheckIcon className="size-4 text-sky-500" /> 任务级资产拦截 / 允许
+          <ShieldCheckIcon className="size-4 text-sky-500" /> Task-level asset block / allow rules
           <span className="font-normal text-muted-foreground text-xs">
-            （仅本任务生效，不进全局；先拦截后允许，共 {rules.length} 条）
+            (Task-only, not global; block rules are checked before allow rules, {rules.length} total)
           </span>
         </CardTitle>
       </CardHeader>
@@ -1216,8 +1216,8 @@ function TaskInterceptRulesCard({ taskId }: { taskId: string }) {
         {/* 新增表单 */}
         <div className="flex flex-wrap items-center gap-2">
           <NativeSelect size="sm" value={newAction} onChange={(e) => setNewAction(e.target.value as "block" | "allow")}>
-            <NativeSelectOption value="block">拦截</NativeSelectOption>
-            <NativeSelectOption value="allow">允许</NativeSelectOption>
+            <NativeSelectOption value="block">Block</NativeSelectOption>
+            <NativeSelectOption value="allow">Allow</NativeSelectOption>
           </NativeSelect>
           <NativeSelect size="sm" value={newKind} onChange={(e) => setNewKind(e.target.value as AssetInterceptKind)}>
             {TASK_RULE_KIND_OPTIONS.map((o) => (
@@ -1238,13 +1238,13 @@ function TaskInterceptRulesCard({ taskId }: { taskId: string }) {
           />
           <Input
             className="h-7 w-36 text-sm"
-            placeholder="备注(可选)"
+            placeholder="Note (optional)"
             value={newNote}
             onChange={(e) => setNewNote(e.target.value)}
             disabled={busy}
           />
           <Button size="sm" variant="outline" disabled={busy || !newPattern.trim()} onClick={() => void add()}>
-            <PlusIcon className="size-3.5" /> 添加
+            <PlusIcon className="size-3.5" /> Add
           </Button>
           {err && <span className="text-red-500 text-xs">{err}</span>}
         </div>
@@ -1259,8 +1259,8 @@ function TaskInterceptRulesCard({ taskId }: { taskId: string }) {
                     value={editAction}
                     onChange={(e) => setEditAction(e.target.value as "block" | "allow")}
                   >
-                    <NativeSelectOption value="block">拦截</NativeSelectOption>
-                    <NativeSelectOption value="allow">允许</NativeSelectOption>
+                    <NativeSelectOption value="block">Block</NativeSelectOption>
+                    <NativeSelectOption value="allow">Allow</NativeSelectOption>
                   </NativeSelect>
                   <NativeSelect
                     size="sm"
@@ -1286,7 +1286,7 @@ function TaskInterceptRulesCard({ taskId }: { taskId: string }) {
                   />
                   <Input
                     className="h-7 w-36 text-sm"
-                    placeholder="备注(可选)"
+                    placeholder="Note (optional)"
                     value={editNote}
                     onChange={(e) => setEditNote(e.target.value)}
                     disabled={busy}
@@ -1319,7 +1319,7 @@ function TaskInterceptRulesCard({ taskId }: { taskId: string }) {
                         : "bg-red-500/15 text-red-600 dark:text-red-400"
                     }`}
                   >
-                    {r.action === "allow" ? "允许" : "拦截"}
+                    {r.action === "allow" ? "Allow" : "Block"}
                   </span>
                   <span className="shrink-0 text-muted-foreground text-xs">{TASK_RULE_KIND_LABEL[r.kind]}</span>
                   <code className="min-w-0 flex-1 truncate rounded bg-muted px-1.5 py-0.5 text-xs">{r.pattern}</code>
@@ -1351,7 +1351,7 @@ function TaskInterceptRulesCard({ taskId }: { taskId: string }) {
           </div>
         ) : (
           <p className="text-muted-foreground text-sm">
-            暂无任务级规则。「拦截」命中即禁止测试；「允许」为白名单——配置后本任务只允许命中允许规则的资产（未配置则不启用白名单）。
+            No task-level rules. A matching block rule prevents testing. Allow rules act as an allowlist: when configured, only matching assets can be tested.
           </p>
         )}
       </CardContent>
@@ -1364,29 +1364,29 @@ function TaskInterceptRulesCard({ taskId }: { taskId: string }) {
 // 展示的是任务构建 Agent 时实际注入的出口快照，不是当前系统设置，也不是
 // 目标侧实际观测值；卡片只读，不提供任何开关或写操作。
 const EGRESS_KIND_LABEL: Record<string, string> = {
-  recording_proxy: "记录代理",
-  proxy_pool: "代理池",
-  global_proxy: "全局代理",
-  direct: "直连",
-  strict_block: "严格出口阻断",
+  recording_proxy: "Recording proxy",
+  proxy_pool: "Proxy pool",
+  global_proxy: "Global proxy",
+  direct: "Direct",
+  strict_block: "Strict egress block",
 };
 
 const UA_CLASS_LABEL: Record<string, string> = {
-  platform_fixed: "平台固定",
-  runtime_default: "运行时默认",
-  tool_own: "工具自带",
+  platform_fixed: "Platform-fixed",
+  runtime_default: "Runtime default",
+  tool_own: "Tool-provided",
 };
 
 // 与系统设置 → 代理池页的 STRATEGY_LABEL 保持一致，回执不直接暴露内部枚举串。
 const POOL_STRATEGY_LABEL: Record<string, string> = {
-  round_robin: "轮询(按权重)",
-  sticky_host: "按目标粘性(同目标固定出口)",
-  sticky_host_random: "按目标粘性(首次随机)",
-  random: "随机",
+  round_robin: "Weighted round-robin",
+  sticky_host: "Sticky by target (fixed egress per target)",
+  sticky_host_random: "Sticky by target (random on first request)",
+  random: "Random",
 };
 
 function poolStrategyText(strategy?: string): string {
-  if (!strategy) return "未知";
+  if (!strategy) return "Unknown";
   return POOL_STRATEGY_LABEL[strategy] ?? strategy;
 }
 
@@ -1398,9 +1398,9 @@ function egressBadgeVariant(kind: string): "secondary" | "destructive" | "outlin
 
 function egressAddressText(snapshot: TaskEgressSnapshot): string {
   const r = snapshot.egress;
-  if (r.kind === "direct") return "—（直连，平台真实 IP）";
-  if (r.kind === "strict_block") return "不回退直连（目标请求快速失败）";
-  if (!r.parse_ok) return "代理地址不可解析（已脱敏）";
+  if (r.kind === "direct") return "— (direct; platform IP)";
+  if (r.kind === "strict_block") return "Direct fallback disabled (target request fails immediately)";
+  if (!r.parse_ok) return "Proxy address could not be parsed (redacted)";
   return r.address || "—";
 }
 
@@ -1473,9 +1473,9 @@ function TaskProgramProfileCard({ taskId }: { taskId: string }) {
       const r = await api.saveTaskProgramProfile(taskId, profile);
       setSaved(r.profile);
       setForm(fromProfile(r.profile));
-      toast.success(r.profile ? "Program profile 已保存" : "Program profile 已清除");
+      toast.success(r.profile ? "Program profile saved" : "Program profile cleared");
     } catch (e) {
-      toast.error(`保存失败：${(e as Error).message}`);
+      toast.error(`Failed to save: ${(e as Error).message}`);
     } finally {
       setSaving(false);
     }
@@ -1484,12 +1484,12 @@ function TaskProgramProfileCard({ taskId }: { taskId: string }) {
   function save() {
     const rps = form.rps.trim() ? Number(form.rps) : 0;
     if (!Number.isFinite(rps) || rps < 0 || rps > 100) {
-      toast.error("RPS 必须在 0-100 之间");
+      toast.error("RPS must be between 0 and 100");
       return;
     }
     const maxConcurrent = form.maxConcurrent.trim() ? Number(form.maxConcurrent) : 0;
     if (!Number.isFinite(maxConcurrent) || maxConcurrent < 0 || maxConcurrent > 32) {
-      toast.error("并发上限必须在 0-32 之间");
+      toast.error("Concurrency limit must be between 0 and 32");
       return;
     }
     void persist({
@@ -1515,7 +1515,7 @@ function TaskProgramProfileCard({ taskId }: { taskId: string }) {
     saved.rps || saved.allowed_hosts?.length || saved.denied_hosts?.length ||
     saved.window_start || saved.max_concurrent);
   const platformLabel: Record<string, string> = {
-    hackerone: "HackerOne", bugcrowd: "Bugcrowd", intigriti: "Intigriti", yeswehack: "YesWeHack", other: "其他",
+    hackerone: "HackerOne", bugcrowd: "Bugcrowd", intigriti: "Intigriti", yeswehack: "YesWeHack", other: "Other",
   };
 
   return (
@@ -1523,44 +1523,44 @@ function TaskProgramProfileCard({ taskId }: { taskId: string }) {
       <Collapsible>
         <CardHeader>
           <CardTitle className="flex flex-wrap items-center gap-2 text-base">
-            <TargetIcon className="size-4 text-primary" /> SRC / 众测 Program Profile
-            <Badge variant="outline">任务级</Badge>
+            <TargetIcon className="size-4 text-primary" /> Bug bounty program profile
+            <Badge variant="outline">Task-level</Badge>
             {configured ? (
               <>
                 {saved?.platform ? <Badge variant="secondary">{platformLabel[saved.platform] ?? saved.platform}</Badge> : null}
                 {saved?.handle ? <span className="text-muted-foreground text-sm">{saved.handle}</span> : null}
                 {saved?.rps ? <Badge variant="secondary">{saved.rps} req/s</Badge> : null}
                 {saved?.dry_run ? <Badge variant="destructive">dry-run</Badge> : null}
-                {saved?.allow_race ? <Badge variant="secondary">允许竞态</Badge> : null}
+                {saved?.allow_race ? <Badge variant="secondary">Race conditions allowed</Badge> : null}
                 {saved?.window_start ? <Badge variant="outline">{saved.window_start}-{saved.window_end}</Badge> : null}
               </>
             ) : (
-              <span className="text-muted-foreground text-sm">未配置（不影响现有流程）</span>
+              <span className="text-muted-foreground text-sm">Not configured (no change to current behavior)</span>
             )}
             <CollapsibleTrigger asChild>
               <Button variant="ghost" size="sm" className="ml-auto h-7 gap-1 px-2">
-                <ChevronDownIcon className="size-3.5" /> 配置
+                <ChevronDownIcon className="size-3.5" /> Configure
               </Button>
             </CollapsibleTrigger>
           </CardTitle>
           <CardDescription>
-            平台/handle、公开 scope、excluded、允许的扫描器、目标 RPS 与 dry-run。保存后下一次 Agent 装配生效，不中断正在运行的 run。
+            Configure the platform/handle, public scope, exclusions, allowed scanners, target RPS, and dry-run mode. Changes apply the next time agents are initialized and do not interrupt running tasks.
           </CardDescription>
         </CardHeader>
         <CollapsibleContent>
           <CardContent className="flex flex-col gap-4">
-            {loading ? <p className="text-muted-foreground text-sm">加载中…</p> : null}
-            {error ? <p className="text-destructive text-sm">读取失败；可重试或直接填写保存。</p> : null}
+            {loading ? <p className="text-muted-foreground text-sm">Loading…</p> : null}
+            {error ? <p className="text-destructive text-sm">Failed to load. Retry or enter values and save.</p> : null}
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <label className="flex flex-col gap-1.5 text-sm">
-                <span className="text-muted-foreground text-xs">平台</span>
+                <span className="text-muted-foreground text-xs">Platform</span>
                 <NativeSelect value={form.platform} onChange={(e) => setForm({ ...form, platform: e.target.value })}>
-                  <NativeSelectOption value="">未指定</NativeSelectOption>
+                  <NativeSelectOption value="">Not specified</NativeSelectOption>
                   <NativeSelectOption value="hackerone">HackerOne</NativeSelectOption>
                   <NativeSelectOption value="bugcrowd">Bugcrowd</NativeSelectOption>
                   <NativeSelectOption value="intigriti">Intigriti</NativeSelectOption>
                   <NativeSelectOption value="yeswehack">YesWeHack</NativeSelectOption>
-                  <NativeSelectOption value="other">其他</NativeSelectOption>
+                  <NativeSelectOption value="other">Other</NativeSelectOption>
                 </NativeSelect>
               </label>
               <label className="flex flex-col gap-1.5 text-sm">
@@ -1568,7 +1568,7 @@ function TaskProgramProfileCard({ taskId }: { taskId: string }) {
                 <Input value={form.handle} onChange={(e) => setForm({ ...form, handle: e.target.value })} placeholder="acme" />
               </label>
               <label className="flex flex-col gap-1.5 text-sm">
-                <span className="text-muted-foreground text-xs">目标 RPS（0=不限）</span>
+                <span className="text-muted-foreground text-xs">Target RPS (0 = unlimited)</span>
                 <Input
                   type="number" min={0} max={100} step="0.1"
                   value={form.rps}
@@ -1577,7 +1577,7 @@ function TaskProgramProfileCard({ taskId }: { taskId: string }) {
                 />
               </label>
               <label className="flex flex-col gap-1.5 text-sm">
-                <span className="text-muted-foreground text-xs">允许的扫描器（逗号分隔）</span>
+                <span className="text-muted-foreground text-xs">Allowed scanners (comma-separated)</span>
                 <Input
                   value={form.scanners}
                   onChange={(e) => setForm({ ...form, scanners: e.target.value })}
@@ -1587,64 +1587,64 @@ function TaskProgramProfileCard({ taskId }: { taskId: string }) {
             </div>
             <div className="grid gap-3 lg:grid-cols-2">
               <label className="flex flex-col gap-1.5 text-sm">
-                <span className="text-muted-foreground text-xs">Program 公开 scope（每行一条，仅上下文）</span>
+                <span className="text-muted-foreground text-xs">Public program scope (one per line; context only)</span>
                 <Textarea rows={3} value={form.scope} onChange={(e) => setForm({ ...form, scope: e.target.value })} placeholder="example.com" />
               </label>
               <label className="flex flex-col gap-1.5 text-sm">
-                <span className="text-muted-foreground text-xs">Excluded（每行一条，永不可测）</span>
+                <span className="text-muted-foreground text-xs">Excluded (one per line; never test these)</span>
                 <Textarea rows={3} value={form.excluded} onChange={(e) => setForm({ ...form, excluded: e.target.value })} placeholder="admin.example.com" />
               </label>
             </div>
             <div className="grid gap-3 lg:grid-cols-2">
               <label className="flex flex-col gap-1.5 text-sm">
-                <span className="text-muted-foreground text-xs">原生 HTTP allowlist（每行 host，支持 *.example.com；空=不限）</span>
-                <Textarea rows={3} value={form.allowedHosts} onChange={(e) => setForm({ ...form, allowedHosts: e.target.value })} placeholder="example.com 或 *.api.example.com" />
+                <span className="text-muted-foreground text-xs">Native HTTP allowlist (one host per line; supports *.example.com; blank = unlimited)</span>
+                <Textarea rows={3} value={form.allowedHosts} onChange={(e) => setForm({ ...form, allowedHosts: e.target.value })} placeholder="example.com or *.api.example.com" />
               </label>
               <label className="flex flex-col gap-1.5 text-sm">
-                <span className="text-muted-foreground text-xs">原生 HTTP denylist（每行 host，优先于 allow）</span>
+                <span className="text-muted-foreground text-xs">Native HTTP denylist (one host per line; takes precedence over allowlist)</span>
                 <Textarea rows={3} value={form.deniedHosts} onChange={(e) => setForm({ ...form, deniedHosts: e.target.value })} placeholder="admin.example.com" />
               </label>
             </div>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <label className="flex flex-col gap-1.5 text-sm">
-                <span className="text-muted-foreground text-xs">测试时间窗开始（HH:MM）</span>
+                <span className="text-muted-foreground text-xs">Test window start (HH:MM)</span>
                 <Input type="time" value={form.windowStart} onChange={(e) => setForm({ ...form, windowStart: e.target.value })} />
               </label>
               <label className="flex flex-col gap-1.5 text-sm">
-                <span className="text-muted-foreground text-xs">测试时间窗结束（HH:MM）</span>
+                <span className="text-muted-foreground text-xs">Test window end (HH:MM)</span>
                 <Input type="time" value={form.windowEnd} onChange={(e) => setForm({ ...form, windowEnd: e.target.value })} />
               </label>
               <label className="flex flex-col gap-1.5 text-sm">
-                <span className="text-muted-foreground text-xs">时区（IANA，空=服务器本地）</span>
+                <span className="text-muted-foreground text-xs">Time zone (IANA; blank = server local)</span>
                 <Input value={form.timezone} onChange={(e) => setForm({ ...form, timezone: e.target.value })} placeholder="Asia/Shanghai" />
               </label>
               <label className="flex flex-col gap-1.5 text-sm">
-                <span className="text-muted-foreground text-xs">原生 HTTP 并发上限（0=不限）</span>
+                <span className="text-muted-foreground text-xs">Native HTTP concurrency limit (0 = unlimited)</span>
                 <Input type="number" min={0} max={32} value={form.maxConcurrent} onChange={(e) => setForm({ ...form, maxConcurrent: e.target.value })} placeholder="4" />
               </label>
             </div>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <label className="flex items-center gap-2 text-sm">
                 <Switch checked={form.dryRun} onCheckedChange={(v) => setForm({ ...form, dryRun: v })} />
-                dry-run（原生 http_request 拒绝写方法）
+                Dry run (native http_request rejects write methods)
               </label>
               <label className="flex items-center gap-2 text-sm">
                 <Switch checked={form.allowRace} onCheckedChange={(v) => setForm({ ...form, allowRace: v })} />
-                允许竞态/条件竞争
+                Allow race conditions
               </label>
               <div className="ml-auto flex gap-2">
                 <Button variant="outline" size="sm" onClick={() => { setForm(empty); void persist({}); }} disabled={saving}>
-                  清除
+                  Clear
                 </Button>
                 <Button size="sm" onClick={() => void save()} disabled={saving || loading}>
-                  {saving ? "保存中…" : "保存"}
+                  {saving ? "Saving…" : "Save"}
                 </Button>
               </div>
             </div>
             <p className="text-muted-foreground text-xs">
-              Scope 不是授权范围的替代品：实际可测范围仍以 task_scope/约束为准；excluded 命中即不得测试。
-              RPS/dry-run/host allow-deny/时间窗/并发只对原生 http_request/session_login 硬生效；
-              Bash/MCP 没有统一请求入口，按提示词自律，不应把它当成完整硬边界。
+              Program scope does not replace authorization scope: the actual testable range is still defined by task scope and constraints; excluded entries must never be tested.
+              RPS, dry-run, host allow/deny lists, time windows, and concurrency limits are enforced only for native http_request/session_login.
+              Bash/MCP has no unified request entry point, so these settings are not a complete enforcement boundary for those tools.
             </p>
           </CardContent>
         </CollapsibleContent>
@@ -1689,23 +1689,23 @@ function TaskEgressCard({ taskId, status }: { taskId: string; status?: string })
   const fixedValues = Array.from(new Set(fixedUAs.map((s) => s.value).filter(Boolean)));
   const singleFixedUA = fixedValues.length === 1 ? fixedValues[0] ?? "" : "";
   const chrome = singleFixedUA ? singleFixedUA.match(/Chrome\/[\d.]+/)?.[0] ?? singleFixedUA : "";
-  const capturedAt = snapshot?.captured_at ? new Date(snapshot.captured_at).toLocaleString("zh-CN") : "";
+  const capturedAt = snapshot?.captured_at ? new Date(snapshot.captured_at).toLocaleString("en-US") : "";
   const captureLabel = !snapshot
     ? "—"
     : snapshot.capture.enabled
       ? snapshot.capture.effective
-        ? "开启（监听正常）"
+        ? "On (listener healthy)"
         : snapshot.capture.injected
-          ? "开启（监听未就绪）"
-          : "开启（记录代理不可用）"
-      : "关闭";
+          ? "On (listener not ready)"
+          : "On (recording proxy unavailable)"
+      : "Off";
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2 text-base">
-          <GlobeIcon className="size-4 text-primary" /> 出口回执
-          <Badge variant="outline">只读</Badge>
+          <GlobeIcon className="size-4 text-primary" /> Egress receipt
+          <Badge variant="outline">Read only</Badge>
           <Button
             variant="ghost"
             size="sm"
@@ -1713,34 +1713,34 @@ function TaskEgressCard({ taskId, status }: { taskId: string; status?: string })
             disabled={busy}
             onClick={() => void load()}
           >
-            <RefreshCwIcon className={busy ? "size-3.5 animate-spin" : "size-3.5"} /> 刷新
+            <RefreshCwIcon className={busy ? "size-3.5 animate-spin" : "size-3.5"} /> Refresh
           </Button>
         </CardTitle>
         <CardDescription>
-          来自任务构建时实际注入的出口快照（非实时）；系统设置变更后，任务下次构建 Agent 时才刷新。
-          {capturedAt ? ` 构建于 ${capturedAt}。` : ""}
+          Snapshot of the egress configuration injected when the task was built (not live). System setting changes appear after agents are rebuilt.
+          {capturedAt ? ` Built at ${capturedAt}.` : ""}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        {!data && !error && <p className="text-muted-foreground text-sm">加载中…</p>}
-        {!data && error && <p className="text-muted-foreground text-sm">回执不可用，请稍后重试。</p>}
+        {!data && !error && <p className="text-muted-foreground text-sm">Loading…</p>}
+        {!data && error && <p className="text-muted-foreground text-sm">Receipt unavailable. Try again later.</p>}
         {data && !data.built && (
           <p className="text-muted-foreground text-sm">
-            尚未记录构建快照——任务首次运行并构建 Agent 后生成；归档/恢复后的任务需下次运行才会重新记录。
+            No build snapshot recorded yet. It is generated when agents are built for the task's first run; archived and restored tasks get a new snapshot on their next run.
           </p>
         )}
         {data && data.built && data.compatible === false && (
           <p className="text-muted-foreground text-sm">
             {data.reason === "unsupported_schema_version"
-              ? `该回执由更新版本的平台写入（schema v${data.schema_version ?? "?"}），当前界面无法解析；升级平台后即可查看。`
-              : "回执数据格式异常，暂无法显示。"}
+              ? `This receipt was written by a newer platform version (schema v${data.schema_version ?? "?"}) and cannot be parsed here. Upgrade the platform to view it.`
+              : "Receipt data is malformed and cannot be displayed."}
           </p>
         )}
         {snapshot && (
           <>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className="flex min-w-0 flex-col gap-1.5">
-                <div className="font-medium text-muted-foreground text-xs">出口类型</div>
+                <div className="font-medium text-muted-foreground text-xs">Egress type</div>
                 <div>
                   <Badge variant={egressBadgeVariant(snapshot.egress.kind)}>
                     {EGRESS_KIND_LABEL[snapshot.egress.kind] ?? snapshot.egress.kind}
@@ -1748,24 +1748,24 @@ function TaskEgressCard({ taskId, status }: { taskId: string; status?: string })
                 </div>
               </div>
               <div className="flex min-w-0 flex-col gap-1.5">
-                <div className="font-medium text-muted-foreground text-xs">出口地址</div>
+                <div className="font-medium text-muted-foreground text-xs">Egress address</div>
                 <code className="block truncate font-mono text-xs" title={egressAddressText(snapshot)}>
                   {egressAddressText(snapshot)}
                 </code>
                 {snapshot.egress.has_auth && (
-                  <span className="text-muted-foreground text-xs">含凭据（已脱敏，不显示用户名/密码）</span>
+                  <span className="text-muted-foreground text-xs">Credentials present (redacted; username and password are hidden)</span>
                 )}
                 {snapshot.egress.kind === "proxy_pool" && (
                   <span className="text-muted-foreground text-xs">
-                    轮换策略 {poolStrategyText(snapshot.pool.strategy)} · 可用 {snapshot.pool.available}
+                    Rotation: {poolStrategyText(snapshot.pool.strategy)} · Available: {snapshot.pool.available}
                   </span>
                 )}
                 {snapshot.egress.kind === "recording_proxy" && (
-                  <span className="text-muted-foreground text-xs">本地记录代理（回环），真实上游见下方策略</span>
+                  <span className="text-muted-foreground text-xs">Local recording proxy (loopback); see the upstream policy below</span>
                 )}
               </div>
               <div className="flex min-w-0 flex-col gap-1.5">
-                <div className="font-medium text-muted-foreground text-xs">流量捕获</div>
+                <div className="font-medium text-muted-foreground text-xs">Traffic capture</div>
                 <div>
                   <Badge variant="outline">{captureLabel}</Badge>
                 </div>
@@ -1782,25 +1782,25 @@ function TaskEgressCard({ taskId, status }: { taskId: string; status?: string })
                 )}
               </div>
               <div className="flex min-w-0 flex-col gap-1.5">
-                <div className="font-medium text-muted-foreground text-xs">默认 UA</div>
+                <div className="font-medium text-muted-foreground text-xs">Default user agent</div>
                 <div className="truncate text-sm" title={singleFixedUA || undefined}>
-                  {chrome || (fixedValues.length > 1 ? "见明细" : "运行时决定")}
+                  {chrome || (fixedValues.length > 1 ? "See details" : "Runtime-determined")}
                 </div>
                 <span className="text-muted-foreground text-xs">
-                  {runtimeUAs.length} 个执行面为运行时默认 · 任务级覆盖：无
+                  {runtimeUAs.length} execution surface(s) use runtime defaults · No task-level override
                 </span>
               </div>
             </div>
             {snapshot.upstream && (
               <div className="flex flex-col gap-1 rounded-md border p-3">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="font-medium">上游（声明策略，非实际出口）</span>
+                  <span className="font-medium">Upstream (declared policy, not actual egress)</span>
                   <Badge variant={egressBadgeVariant(snapshot.upstream.kind)}>
                     {EGRESS_KIND_LABEL[snapshot.upstream.kind] ?? snapshot.upstream.kind}
                   </Badge>
                   {snapshot.upstream.kind === "proxy_pool" && (
                     <span className="text-muted-foreground">
-                      轮换策略 {poolStrategyText(snapshot.pool.strategy)} · 可用 {snapshot.pool.available}
+                      Rotation: {poolStrategyText(snapshot.pool.strategy)} · Available: {snapshot.pool.available}
                     </span>
                   )}
                 </div>
@@ -1815,23 +1815,23 @@ function TaskEgressCard({ taskId, status }: { taskId: string; status?: string })
               </div>
             )}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground text-xs">
-              <span>实际出口 IP：构建期不可观测（声明策略；IP 级对账待 #25 流量归属）</span>
+              <span>Actual egress IP: not observable at build time (declared policy only; IP-level attribution pending in #25)</span>
               {!snapshot.roles_uniform && (
-                <Badge variant="destructive">三角色出口不一致（代理池轮询/随机）</Badge>
+                <Badge variant="destructive">Egress differs across the three roles (proxy pool rotates or randomizes)</Badge>
               )}
             </div>
             <Collapsible>
               <CollapsibleTrigger className="flex items-center gap-1 text-muted-foreground text-xs hover:text-foreground">
-                <ChevronDownIcon className="size-3.5" /> 明细（三角色出口 / UA 声明）
+                <ChevronDownIcon className="size-3.5" /> Details (three-role egress / user-agent declarations)
               </CollapsibleTrigger>
               <CollapsibleContent className="mt-2 flex flex-col gap-3">
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs">
                     <thead>
                       <tr className="text-muted-foreground">
-                        <th className="py-1 pr-3 text-left font-medium">角色</th>
-                        <th className="py-1 pr-3 text-left font-medium">出口</th>
-                        <th className="py-1 text-left font-medium">地址</th>
+                        <th className="py-1 pr-3 text-left font-medium">Role</th>
+                        <th className="py-1 pr-3 text-left font-medium">Egress</th>
+                        <th className="py-1 text-left font-medium">Address</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1844,7 +1844,7 @@ function TaskEgressCard({ taskId, status }: { taskId: string; status?: string })
                             </Badge>
                           </td>
                           <td className="max-w-[18rem] truncate py-1 font-mono" title={r.address || "—"}>
-                            {r.kind === "direct" ? "—（直连）" : !r.parse_ok ? "地址不可解析" : r.address || "—"}
+                            {r.kind === "direct" ? "— (direct)" : !r.parse_ok ? "Address could not be parsed" : r.address || "—"}
                           </td>
                         </tr>
                       ))}
@@ -1852,15 +1852,15 @@ function TaskEgressCard({ taskId, status }: { taskId: string; status?: string })
                   </table>
                 </div>
                 <div className="flex flex-col gap-2">
-                  <div className="font-medium text-xs">旁路执行面（不在三角色 bundle 内）</div>
+                  <div className="font-medium text-xs">Additional execution surfaces (outside the three-role bundle)</div>
                   <div className="text-muted-foreground text-xs">{snapshot.platform_surfaces?.note}</div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs">
                       <thead>
                         <tr className="text-muted-foreground">
-                          <th className="py-1 pr-3 text-left font-medium">执行面</th>
-                          <th className="py-1 pr-3 text-left font-medium">出口取值</th>
-                          <th className="py-1 text-left font-medium">覆盖入口 / 说明</th>
+                          <th className="py-1 pr-3 text-left font-medium">Execution surface</th>
+                          <th className="py-1 pr-3 text-left font-medium">Egress resolution</th>
+                          <th className="py-1 text-left font-medium">Override / notes</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -1868,7 +1868,7 @@ function TaskEgressCard({ taskId, status }: { taskId: string; status?: string })
                           <tr key={s.id} className="border-t">
                             <td className="py-1 pr-3">{s.id}</td>
                             <td className="py-1 pr-3">
-                              {s.egress === "live_proxy_addr" ? "每次调用实时解析" : s.egress}
+                              {s.egress === "live_proxy_addr" ? "Resolved on every call" : s.egress}
                             </td>
                             <td className="py-1">
                               {s.override?.length ? `${s.override.join(" / ")} · ` : ""}
@@ -1882,17 +1882,17 @@ function TaskEgressCard({ taskId, status }: { taskId: string; status?: string })
                 </div>
                 <div className="flex flex-col gap-2">
                   <div className="text-muted-foreground text-xs">
-                    {snapshot.ua?.note ?? ""} 平台固定 UA 适用于 {fixedUAs.length} 个执行面，{runtimeUAs.length}{" "}
-                    个执行面为运行时默认。
+                    {snapshot.ua?.note ?? ""} Platform-fixed user agents apply to {fixedUAs.length} execution surface(s); {runtimeUAs.length}{" "}
+                    use runtime defaults.
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs">
                       <thead>
                         <tr className="text-muted-foreground">
-                          <th className="py-1 pr-3 text-left font-medium">执行面</th>
-                          <th className="py-1 pr-3 text-left font-medium">类别</th>
-                          <th className="py-1 pr-3 text-left font-medium">默认值</th>
-                          <th className="py-1 text-left font-medium">覆盖入口</th>
+                          <th className="py-1 pr-3 text-left font-medium">Execution surface</th>
+                          <th className="py-1 pr-3 text-left font-medium">Class</th>
+                          <th className="py-1 pr-3 text-left font-medium">Default</th>
+                          <th className="py-1 text-left font-medium">Override</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -1902,19 +1902,19 @@ function TaskEgressCard({ taskId, status }: { taskId: string; status?: string })
                             <td className="py-1 pr-3">{UA_CLASS_LABEL[s.class] ?? s.class}</td>
                             <td
                               className="max-w-[18rem] truncate py-1 pr-3 font-mono"
-                              title={s.value || s.note || "运行时决定"}
+                              title={s.value || s.note || "Runtime-determined"}
                             >
-                              {s.value || s.note || "运行时决定"}
+                              {s.value || s.note || "Runtime-determined"}
                             </td>
-                            <td className="py-1">{s.override?.length ? s.override.join(" / ") : "无"}</td>
+                            <td className="py-1">{s.override?.length ? s.override.join(" / ") : "None"}</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
                   <div className="text-muted-foreground text-xs">
-                    回执 schema v{snapshot.schema_version}
-                    {snapshot.build_version ? ` · 构建版本 ${snapshot.build_version}` : ""} · 任务级 UA 覆盖：无
+                    Receipt schema v{snapshot.schema_version}
+                    {snapshot.build_version ? ` · Build ${snapshot.build_version}` : ""} · No task-level user-agent override
                   </div>
                 </div>
               </CollapsibleContent>
@@ -1967,39 +1967,39 @@ function TaskAuthCard({ taskId }: { taskId: string }) {
     try {
       const r = await api.checkTaskCredential(taskId, c.id);
       setCreds((prev) => prev.map((x) => (x.id === c.id ? r.credential : x)));
-      toast.success(`凭据 ${c.role}：${r.result.detail}`);
+      toast.success(`Credential ${c.role}: ${r.result.detail}`);
     } catch (e) {
-      toast.error(`自检失败：${(e as Error).message}`);
+      toast.error(`Self-check failed: ${(e as Error).message}`);
     } finally {
       setCheckingId(null);
     }
   };
 
   const removeCredential = async (c: TaskCredential) => {
-    if (!window.confirm(`删除凭据「${c.role}」？`)) return;
+    if (!window.confirm(`Delete credential "${c.role}"?`)) return;
     try {
       await api.deleteTaskCredential(taskId, c.id);
       setCreds((prev) => prev.filter((x) => x.id !== c.id));
-      toast.success("凭据已删除");
+      toast.success("Credential deleted");
     } catch (e) {
-      toast.error(`删除失败：${(e as Error).message}`);
+      toast.error(`Failed to delete: ${(e as Error).message}`);
     }
   };
 
   const statusBadge = (s: string) => {
-    if (s === "ok") return <Badge variant="secondary">可用</Badge>;
-    if (s === "locked") return <Badge variant="destructive">已熔断</Badge>;
-    if (s === "failed") return <Badge variant="destructive">失败</Badge>;
-    return <Badge variant="outline">未验证</Badge>;
+    if (s === "ok") return <Badge variant="secondary">Available</Badge>;
+    if (s === "locked") return <Badge variant="destructive">Locked</Badge>;
+    if (s === "failed") return <Badge variant="destructive">Failed</Badge>;
+    return <Badge variant="outline">Not verified</Badge>;
   };
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2 text-base">
-          <KeyRoundIcon className="size-4 text-primary" /> 目标登录凭据
-          {creds.length > 0 ? <Badge variant="secondary">多角色 · {creds.length}</Badge> : null}
-          {creds.length === 0 && cfg?.enabled ? <Badge variant="outline">旧单账号</Badge> : null}
+          <KeyRoundIcon className="size-4 text-primary" /> Target login credentials
+          {creds.length > 0 ? <Badge variant="secondary">Multiple roles · {creds.length}</Badge> : null}
+          {creds.length === 0 && cfg?.enabled ? <Badge variant="outline">Legacy single account</Badge> : null}
           <Button
             size="sm"
             variant="outline"
@@ -2009,20 +2009,20 @@ function TaskAuthCard({ taskId }: { taskId: string }) {
               setDialogOpen(true);
             }}
           >
-            添加角色
+            Add role
           </Button>
           {creds.length === 0 && cfg?.enabled ? (
             <Button size="sm" variant="outline" disabled={busy} onClick={() => void checkLegacy()}>
-              {busy ? "验证中…" : "测试登录"}
+              {busy ? "Checking…" : "Test login"}
             </Button>
           ) : null}
         </CardTitle>
         <CardDescription>
           {creds.length > 0
-            ? "多角色凭据池：worker 只看到 credential_id / 角色 / 健康状态，session_login 由平台解析秘密；连续鉴权失败会自动熔断。"
+            ? "Multi-role credential pool: workers see only the credential ID, role, and health status. The platform resolves secrets for session_login; repeated authentication failures trigger an automatic lockout."
             : cfg?.enabled
-              ? `旧版单账号：${cfg.method} ${cfg.login_url} · 用户名 ${cfg.username || "—"}${cfg.has_password ? " · 密码已保存（不回显）" : ""}${cfg.has_totp ? " · 含 TOTP" : ""}`
-              : "未配置登录凭据。可添加 admin / user_a / user_b 等多角色，供越权对照使用。"}
+              ? `Legacy single account: ${cfg.method} ${cfg.login_url} · Username ${cfg.username || "—"}${cfg.has_password ? " · Password saved (not displayed)" : ""}${cfg.has_totp ? " · TOTP configured" : ""}`
+              : "No login credentials configured. Add multiple roles such as admin, user_a, or user_b for access-control comparisons."}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
@@ -2043,7 +2043,7 @@ function TaskAuthCard({ taskId }: { taskId: string }) {
                 ) : null}
                 <div className="ml-auto flex gap-1">
                   <Button size="sm" variant="ghost" disabled={checkingId === c.id} onClick={() => void checkCredential(c)}>
-                    {checkingId === c.id ? "验证中…" : "自检"}
+                    {checkingId === c.id ? "Checking…" : "Self-check"}
                   </Button>
                   <Button
                     size="sm"
@@ -2053,24 +2053,24 @@ function TaskAuthCard({ taskId }: { taskId: string }) {
                       setDialogOpen(true);
                     }}
                   >
-                    编辑
+                    Edit
                   </Button>
                   <Button size="sm" variant="ghost" className="text-destructive" onClick={() => void removeCredential(c)}>
-                    删除
+                    Delete
                   </Button>
                 </div>
               </div>
             ))}
             {cfg?.enabled ? (
               <p className="text-muted-foreground text-xs">
-                多角色池存在时，旧版单账号配置不会注入 worker；可在多角色池稳定后手动清理旧配置。
+                When a multi-role pool exists, the legacy single-account configuration is not provided to workers. You can remove the legacy configuration once the pool is stable.
               </p>
             ) : null}
           </div>
         ) : cfg?.enabled && result ? (
           <div className="text-sm">
             <span className={result.ok ? "text-emerald-600" : "text-red-600"}>
-              {result.ok ? "登录成功" : "登录未通过"}
+              {result.ok ? "Login successful" : "Login unsuccessful"}
             </span>
             <span className="text-muted-foreground">
               {" "}
@@ -2158,7 +2158,7 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
       for (const id of selected) {
         await api.updateTaskArtifact(taskId, id, Number(assignTo));
       }
-      toast.success(`已更新 ${selected.length} 项归属`);
+      toast.success(`Updated assignment for ${selected.length} item(s)`);
       setSelected([]);
       await load({ v: true });
     } catch (e) {
@@ -2178,11 +2178,11 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
         const r = await api.deleteTaskArtifact(taskId, id);
         freed += r.freed_bytes ?? 0;
       }
-      toast.success(`已删除 ${selected.length} 项附件，释放 ${(freed / (1024 * 1024)).toFixed(1)} MB`);
+      toast.success(`Deleted ${selected.length} attachment(s), freeing ${(freed / (1024 * 1024)).toFixed(1)} MB`);
       setSelected([]);
       await load({ v: true });
     } catch (e) {
-      toast.error(`删除失败：${(e as Error).message}`);
+      toast.error(`Failed to delete: ${(e as Error).message}`);
       await load({ v: true });
     } finally {
       setDeleting(false);
@@ -2193,7 +2193,7 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
     setScanning(true);
     try {
       const r = await api.scanTaskArtifacts(taskId);
-      toast.success(`已补登记 ${r.added} 张（跳过 ${r.skipped}，超出 ${r.truncated}）`);
+      toast.success(`Registered ${r.added} additional image(s) (skipped ${r.skipped}; over limit ${r.truncated})`);
       await load({ v: true });
       setExpanded(true);
     } catch (e) {
@@ -2232,13 +2232,13 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
     try {
       const r = await api.artifactsAutoBind(taskId);
       if (r.bound > 0) {
-        toast.success(`智能关联：${r.bound} 条数据证据已归属到漏洞${r.skipped ? `（${r.skipped} 条歧义/无主机特征跳过）` : ""}`);
+        toast.success(`Auto-assigned ${r.bound} data evidence item(s) to findings${r.skipped ? ` (${r.skipped} skipped due to ambiguity or missing host details)` : ""}`);
         await load({ v: true });
       } else {
-        toast.info("没有可自动归属的数据证据（无主机特征或多漏洞歧义，已跳过）");
+        toast.info("No data evidence could be assigned automatically (missing host details or ambiguous finding matches).");
       }
     } catch (e) {
-      toast.error(`智能关联失败：${(e as Error).message}`);
+      toast.error(`Auto-assignment failed: ${(e as Error).message}`);
     } finally {
       setAutoBinding(false);
     }
@@ -2246,7 +2246,7 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
   const regeneratePreview = async (a: TaskArtifact) => {
     try {
       await api.regenerateArtifactPreview(taskId, a.id);
-      toast.success("已提交预览生成，稍后自动刷新");
+      toast.success("Preview generation started. The list will refresh automatically.");
       await load({ v: true });
     } catch (e) {
       toast.error((e as Error).message);
@@ -2261,11 +2261,11 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
     return () => window.clearInterval(t);
   }, [expanded, list, load]);
   const filterChips: { key: typeof filter; label: string }[] = [
-    { key: "all", label: `全部 ${list.length}` },
-    { key: "image", label: `图片 ${images.length}` },
-    { key: "document", label: `文档 ${documents.length}` },
-    { key: "data", label: `数据 ${dataFiles.length}` },
-    { key: "file", label: `其他 ${files.length}` },
+    { key: "all", label: `All ${list.length}` },
+    { key: "image", label: `Images ${images.length}` },
+    { key: "document", label: `Documents ${documents.length}` },
+    { key: "data", label: `Data ${dataFiles.length}` },
+    { key: "file", label: `Other ${files.length}` },
   ];
   const visibleIDs =
     filter === "image"
@@ -2284,47 +2284,47 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <ImageIcon className="size-4 text-primary" /> 证据附件（{list.length}）
+            <ImageIcon className="size-4 text-primary" /> Evidence attachments ({list.length})
             <div className="ml-auto flex flex-wrap items-center gap-2">
               <Button size="sm" variant="ghost" disabled={scanning || autoBinding} onClick={() => void autoBind()}>
-                {autoBinding ? "关联中…" : "智能关联"}
+                {autoBinding ? "Assigning…" : "Auto-assign"}
               </Button>
               <Button size="sm" variant="ghost" disabled={scanning} onClick={() => void scan()}>
-                {scanning ? "扫描中…" : "扫描补登记"}
+                {scanning ? "Scanning…" : "Scan and register"}
               </Button>
               {list.length > 0 && (
                 <>
                   <Button size="sm" variant="outline" onClick={() => setExpanded((v) => !v)}>
-                    {expanded ? "收起" : "展开查看"}
+                    {expanded ? "Collapse" : "Expand"}
                   </Button>
                   <Button size="sm" variant="outline" asChild>
-                    <a href={api.artifactsExportUrl(taskId)}>下载证据包</a>
+                    <a href={api.artifactsExportUrl(taskId)}>Download evidence bundle</a>
                   </Button>
                 </>
               )}
             </div>
           </CardTitle>
           <CardDescription>
-            截图与数据样本来自任务执行过程，全部明文保真展示。数据类证据（JSON/CSV/日志等）点「查看数据」可在线阅读；勾选可批量归属到漏洞，归属后只在该漏洞详情与单漏洞报告中出现。
+            Screenshots and data samples are collected during task execution and displayed without alteration. Select “View data” to read JSON, CSV, logs, and other data evidence online. Select items to assign them to findings; assigned items appear only in the finding details and its individual report.
           </CardDescription>
         </CardHeader>
         {expanded && (
           <CardContent className="flex flex-col gap-4">
             {list.length === 0 && (
               <p className="text-muted-foreground text-sm">
-                暂无证据附件。可点右上「扫描补登记」把历史任务已抓到的图片纳入证据库；新任务会由 worker 在取证时自动登记。
+                No evidence attachments yet. Select “Scan and register” above to add images captured by earlier tasks to the evidence library. Workers automatically register evidence while collecting it in new tasks.
               </p>
             )}
             {selected.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/30 px-3 py-2 text-sm">
-                <span className="font-medium">已选 {selected.length} 项</span>
+                <span className="font-medium">{selected.length} item(s) selected</span>
                 <NativeSelect
                   size="sm"
                   value={assignTo}
                   onChange={(e) => setAssignTo(e.target.value)}
                   className="max-w-[22rem]"
                 >
-                  <NativeSelectOption value="0">任务级（不归属漏洞）</NativeSelectOption>
+                  <NativeSelectOption value="0">Task-level (not assigned to a finding)</NativeSelectOption>
                   {findingOptions.map((f) => (
                     <NativeSelectOption key={f.id} value={f.id}>
                       {f.label}
@@ -2332,7 +2332,7 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
                   ))}
                 </NativeSelect>
                 <Button size="sm" disabled={assigning} onClick={() => void applyAssignment()}>
-                  {assigning ? "保存中…" : "应用归属"}
+                  {assigning ? "Saving…" : "Apply assignment"}
                 </Button>
                 <Button
                   size="sm"
@@ -2341,10 +2341,10 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
                   onClick={() => setConfirmDeleteOpen(true)}
                 >
                   <Trash2Icon className="size-3.5" />
-                  删除所选
+                  Delete selected
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setSelected([])}>
-                  清空
+                  Clear
                 </Button>
               </div>
             )}
@@ -2361,10 +2361,10 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
                   </Button>
                 ))}
                 <Button size="sm" variant="ghost" onClick={selectVisible}>
-                  全选当前
+                  Select all visible
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setSelected([])}>
-                  清空
+                  Clear
                 </Button>
               </div>
             )}
@@ -2381,7 +2381,7 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
                       {broken[a.id] ? (
                         <span className="flex h-full w-full flex-col items-center justify-center gap-1 p-2 text-center text-[11px] text-muted-foreground">
                           <ImageOffIcon className="size-5" />
-                          无法预览
+                          Preview unavailable
                           <span className="line-clamp-2 break-all">{a.name}</span>
                         </span>
                       ) : (
@@ -2402,7 +2402,7 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
                     <label className="absolute top-1.5 left-1.5 z-10 flex size-5 cursor-pointer items-center justify-center rounded bg-black/55">
                       <input
                         type="checkbox"
-                        aria-label={`选择 ${a.name}`}
+                        aria-label={`Select ${a.name}`}
                         className="size-3.5 accent-primary"
                         checked={selected.includes(a.id)}
                         onChange={() => toggleSelected(a.id)}
@@ -2418,12 +2418,12 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
                   const ready = a.preview_state === "ready" && (a.preview_pages ?? 0) > 0;
                   const stateText =
                     a.preview_state === "pending"
-                      ? "预览生成中…"
+                      ? "Generating preview…"
                       : a.preview_state === "failed"
-                        ? "预览失败"
+                        ? "Preview failed"
                         : a.preview_state === "skipped"
-                          ? "未生成预览"
-                          : "点击生成预览";
+                          ? "Preview not generated"
+                          : "Click to generate preview";
                   return (
                     <div key={a.id} className="relative">
                       <button
@@ -2452,7 +2452,7 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
                         )}
                         <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-black/60 px-1.5 py-0.5 text-[10px] text-white">
                           {docLabel(a)}
-                          {ready ? ` · ${a.preview_pages} 页` : ""}
+                          {ready ? ` · ${a.preview_pages} page(s)` : ""}
                           {a.finding_id ? ` · #${a.finding_id}` : ""}
                           {" · "}
                           {a.name}
@@ -2461,7 +2461,7 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
                       <label className="absolute top-1.5 left-1.5 z-10 flex size-5 cursor-pointer items-center justify-center rounded bg-black/55">
                         <input
                           type="checkbox"
-                          aria-label={`选择 ${a.name}`}
+                          aria-label={`Select ${a.name}`}
                           className="size-3.5 accent-primary"
                           checked={selected.includes(a.id)}
                           onChange={() => toggleSelected(a.id)}
@@ -2474,7 +2474,7 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
                           className="absolute right-1.5 bottom-7 z-10 h-6 px-2 text-[11px]"
                           onClick={() => void regeneratePreview(a)}
                         >
-                          {a.preview_state === "failed" ? "重试" : "生成预览"}
+                          {a.preview_state === "failed" ? "Retry" : "Generate preview"}
                         </Button>
                       )}
                     </div>
@@ -2488,22 +2488,22 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
                   <div key={a.id} className="flex min-w-0 items-center gap-2 px-3 py-2 text-sm">
                     <input
                       type="checkbox"
-                      aria-label={`选择 ${a.name}`}
+                      aria-label={`Select ${a.name}`}
                       className="size-3.5 shrink-0 accent-primary"
                       checked={selected.includes(a.id)}
                       onChange={() => toggleSelected(a.id)}
                     />
-                    <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-muted-foreground text-xs">数据</span>
+                    <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-muted-foreground text-xs">Data</span>
                     <span className="min-w-0 flex-1 truncate" title={a.note || a.name}>{a.name}</span>
                     {a.finding_id ? (
                       <span className="shrink-0 text-muted-foreground text-xs">#{a.finding_id}</span>
                     ) : null}
                     <span className="shrink-0 text-muted-foreground text-xs">{fmtSize(a.size_bytes)}</span>
                     <Button size="sm" variant="outline" onClick={() => setDataPreview(a)}>
-                      查看数据
+                      View data
                     </Button>
                     <Button size="sm" variant="ghost" asChild>
-                      <a href={downloadUrl(a.id)}>下载</a>
+                      <a href={downloadUrl(a.id)}>Download</a>
                     </Button>
                   </div>
                 ))}
@@ -2515,7 +2515,7 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
                   <div key={a.id} className="flex min-w-0 items-center gap-2 px-3 py-2 text-sm">
                     <input
                       type="checkbox"
-                      aria-label={`选择 ${a.name}`}
+                      aria-label={`Select ${a.name}`}
                       className="size-3.5 shrink-0 accent-primary"
                       checked={selected.includes(a.id)}
                       onChange={() => toggleSelected(a.id)}
@@ -2527,7 +2527,7 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
                     ) : null}
                     <span className="shrink-0 text-muted-foreground text-xs">{fmtSize(a.size_bytes)}</span>
                     <Button size="sm" variant="ghost" asChild>
-                      <a href={downloadUrl(a.id)}>下载</a>
+                      <a href={downloadUrl(a.id)}>Download</a>
                     </Button>
                   </div>
                 ))}
@@ -2545,7 +2545,7 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
         title={preview?.note || preview?.name || ""}
         description={
           preview
-            ? `${preview.name} · ${fmtSize(preview.size_bytes)}${preview.finding_id ? ` · 漏洞 #${preview.finding_id}` : ""}`
+            ? `${preview.name} · ${fmtSize(preview.size_bytes)}${preview.finding_id ? ` · Finding #${preview.finding_id}` : ""}`
             : ""
         }
         downloadUrl={preview ? downloadUrl(preview.id) : ""}
@@ -2565,7 +2565,7 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
         title={docPreview?.artifact.note || docPreview?.artifact.name || ""}
         description={
           docPreview
-            ? `${docPreview.artifact.name} · 第 ${docPreview.page} / ${docPreview.artifact.preview_pages ?? 0} 页${docPreview.artifact.finding_id ? ` · 漏洞 #${docPreview.artifact.finding_id}` : ""}`
+            ? `${docPreview.artifact.name} · Page ${docPreview.page} of ${docPreview.artifact.preview_pages ?? 0}${docPreview.artifact.finding_id ? ` · Finding #${docPreview.artifact.finding_id}` : ""}`
             : ""
         }
         downloadUrl={docPreview ? downloadUrl(docPreview.artifact.id) : ""}
@@ -2578,7 +2578,7 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
                 disabled={docPreview.page <= 1}
                 onClick={() => setDocPreview((cur) => (cur ? { ...cur, page: cur.page - 1 } : cur))}
               >
-                <ChevronLeftIcon className="size-3.5" /> 上一页
+                <ChevronLeftIcon className="size-3.5" /> Previous
               </Button>
               <Button
                 size="sm"
@@ -2586,7 +2586,7 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
                 disabled={docPreview.page >= (docPreview.artifact.preview_pages ?? 1)}
                 onClick={() => setDocPreview((cur) => (cur ? { ...cur, page: cur.page + 1 } : cur))}
               >
-                下一页 <ChevronRightIcon className="size-3.5" />
+                Next <ChevronRightIcon className="size-3.5" />
               </Button>
             </div>
           ) : null
@@ -2597,13 +2597,13 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
       <AlertDialog open={confirmDeleteOpen} onOpenChange={setConfirmDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>删除 {selected.length} 项证据附件？</AlertDialogTitle>
+            <AlertDialogTitle>Delete {selected.length} evidence attachment(s)?</AlertDialogTitle>
             <AlertDialogDescription>
-              记录与落盘文件都会删除，报告中的对应引用会失效，不可恢复。若只是为了释放配额，优先删除大体积且已过验证期的样本。
+              The records and files on disk will be permanently deleted, and references to them in reports will be invalidated. If you only need to free storage, prioritize large samples that are past their validation period.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>取消</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
             <AlertDialogAction
               disabled={deleting}
               className="bg-destructive text-white hover:bg-destructive/90"
@@ -2612,7 +2612,7 @@ function TaskArtifactsCard({ taskId }: { taskId: string }) {
                 void deleteSelected();
               }}
             >
-              {deleting ? "删除中…" : "确认删除"}
+              {deleting ? "Deleting…" : "Confirm delete"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

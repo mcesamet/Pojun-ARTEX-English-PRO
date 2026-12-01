@@ -127,16 +127,16 @@ export function TaskCredentialDialog({
 
   async function save() {
     if (!form.role.trim()) {
-      toast.error("角色名不能为空");
+      toast.error("Role name is required");
       return;
     }
     if (!form.loginURL.trim()) {
-      toast.error("登录地址不能为空");
+      toast.error("Login URL is required");
       return;
     }
     const status = form.successStatus.trim() ? Number(form.successStatus) : 0;
     if (!Number.isFinite(status) || status < 0 || status > 599) {
-      toast.error("成功状态码需在 0-599 之间");
+      toast.error("Success status code must be between 0 and 599");
       return;
     }
     const config: TaskCredentialInput["config"] = {
@@ -162,11 +162,11 @@ export function TaskCredentialDialog({
       const saved = credential
         ? await api.updateTaskCredential(taskId, credential.id, input)
         : await api.createTaskCredential(taskId, input);
-      toast.success(credential ? "凭据已更新" : "凭据已添加");
+      toast.success(credential ? "Credential updated" : "Credential added");
       onSaved(saved);
       onOpenChange(false);
     } catch (e) {
-      toast.error(`保存失败：${(e as Error).message}`);
+      toast.error(`Failed to save: ${(e as Error).message}`);
     } finally {
       setSaving(false);
     }
@@ -179,21 +179,21 @@ export function TaskCredentialDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[640px]">
         <DialogHeader>
-          <DialogTitle>{credential ? `编辑凭据 · ${credential.role}` : "添加多角色凭据"}</DialogTitle>
+          <DialogTitle>{credential ? `Edit credential · ${credential.role}` : "Add multi-role credential"}</DialogTitle>
           <DialogDescription>
-            密码、Token、TOTP 只写入数据库，API 不回显；worker 只看到凭据 ID、角色和健康状态。
+            Passwords, tokens, and TOTP secrets are stored in the database and never returned by the API. Workers see only the credential ID, role, and health status.
           </DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="text-muted-foreground text-xs">角色名（如 admin / user_a）</span>
+            <span className="text-muted-foreground text-xs">Role name (e.g. admin / user_a)</span>
             <Input value={form.role} onChange={(e) => set("role", e.target.value)} placeholder="user_a" />
           </label>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="text-muted-foreground text-xs">认证模式</span>
+            <span className="text-muted-foreground text-xs">Authentication mode</span>
             <NativeSelect value={form.authMode} onChange={(e) => set("authMode", e.target.value as Form["authMode"])}>
-              <NativeSelectOption value="form">表单（form）</NativeSelectOption>
+              <NativeSelectOption value="form">Form</NativeSelectOption>
               <NativeSelectOption value="json">JSON</NativeSelectOption>
               <NativeSelectOption value="basic">Basic</NativeSelectOption>
               <NativeSelectOption value="bearer">Bearer Token</NativeSelectOption>
@@ -201,18 +201,18 @@ export function TaskCredentialDialog({
             </NativeSelect>
           </label>
           <label className="flex flex-col gap-1.5 text-sm sm:col-span-2">
-            <span className="text-muted-foreground text-xs">登录地址</span>
+            <span className="text-muted-foreground text-xs">Login URL</span>
             <Input value={form.loginURL} onChange={(e) => set("loginURL", e.target.value)} placeholder="https://target.example.com/api/login" />
           </label>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="text-muted-foreground text-xs">请求方法</span>
+            <span className="text-muted-foreground text-xs">HTTP method</span>
             <NativeSelect value={form.method} onChange={(e) => set("method", e.target.value as Form["method"])}>
               <NativeSelectOption value="POST">POST</NativeSelectOption>
               <NativeSelectOption value="GET">GET</NativeSelectOption>
             </NativeSelect>
           </label>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="text-muted-foreground text-xs">请求体格式</span>
+            <span className="text-muted-foreground text-xs">Request body format</span>
             <NativeSelect value={form.contentType} onChange={(e) => set("contentType", e.target.value as Form["contentType"])}>
               <NativeSelectOption value="json">JSON</NativeSelectOption>
               <NativeSelectOption value="form">form-urlencoded</NativeSelectOption>
@@ -222,19 +222,19 @@ export function TaskCredentialDialog({
           {showUserPass ? (
             <>
               <label className="flex flex-col gap-1.5 text-sm">
-                <span className="text-muted-foreground text-xs">用户名</span>
+                <span className="text-muted-foreground text-xs">Username</span>
                 <Input value={form.username} onChange={(e) => set("username", e.target.value)} autoComplete="off" />
               </label>
               <label className="flex flex-col gap-1.5 text-sm">
-                <span className="text-muted-foreground text-xs">密码{credential ? "（留空=保持不变）" : ""}</span>
+                <span className="text-muted-foreground text-xs">Password{credential ? " (leave blank to keep unchanged)" : ""}</span>
                 <Input type="password" value={form.password} onChange={(e) => set("password", e.target.value)} autoComplete="new-password" />
               </label>
               <label className="flex flex-col gap-1.5 text-sm">
-                <span className="text-muted-foreground text-xs">用户名字段</span>
+                <span className="text-muted-foreground text-xs">Username field</span>
                 <Input value={form.usernameField} onChange={(e) => set("usernameField", e.target.value)} />
               </label>
               <label className="flex flex-col gap-1.5 text-sm">
-                <span className="text-muted-foreground text-xs">密码字段</span>
+                <span className="text-muted-foreground text-xs">Password field</span>
                 <Input value={form.passwordField} onChange={(e) => set("passwordField", e.target.value)} />
               </label>
             </>
@@ -242,43 +242,43 @@ export function TaskCredentialDialog({
 
           {showToken ? (
             <label className="flex flex-col gap-1.5 text-sm sm:col-span-2">
-              <span className="text-muted-foreground text-xs">Token{credential ? "（留空=保持不变）" : ""}</span>
+              <span className="text-muted-foreground text-xs">Token{credential ? " (leave blank to keep unchanged)" : ""}</span>
               <Input type="password" value={form.token} onChange={(e) => set("token", e.target.value)} autoComplete="new-password" />
             </label>
           ) : null}
 
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="text-muted-foreground text-xs">TOTP 密钥（可选）{credential ? "，留空=保持不变" : ""}</span>
+            <span className="text-muted-foreground text-xs">TOTP secret (optional){credential ? "; leave blank to keep unchanged" : ""}</span>
             <Input type="password" value={form.totpSecret} onChange={(e) => set("totpSecret", e.target.value)} autoComplete="off" />
           </label>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="text-muted-foreground text-xs">成功状态码（0=2xx/3xx）</span>
+            <span className="text-muted-foreground text-xs">Success status code (0 = any 2xx/3xx)</span>
             <Input type="number" min={0} max={599} value={form.successStatus} onChange={(e) => set("successStatus", e.target.value)} />
           </label>
           <label className="flex flex-col gap-1.5 text-sm sm:col-span-2">
-            <span className="text-muted-foreground text-xs">响应包含（可选）</span>
-            <Input value={form.successContains} onChange={(e) => set("successContains", e.target.value)} placeholder="例如 token / dashboard" />
+            <span className="text-muted-foreground text-xs">Response must contain (optional)</span>
+            <Input value={form.successContains} onChange={(e) => set("successContains", e.target.value)} placeholder="e.g. token / dashboard" />
           </label>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="text-muted-foreground text-xs">附加字段（每行 k=v）</span>
+            <span className="text-muted-foreground text-xs">Additional fields (one key=value per line)</span>
             <Textarea rows={3} value={form.extraFields} onChange={(e) => set("extraFields", e.target.value)} placeholder="remember=true" />
           </label>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="text-muted-foreground text-xs">附加请求头（每行 Key: Value）</span>
+            <span className="text-muted-foreground text-xs">Additional headers (one Key: Value per line)</span>
             <Textarea rows={3} value={form.headers} onChange={(e) => set("headers", e.target.value)} placeholder="X-Requested-With: XMLHttpRequest" />
           </label>
           <label className="flex items-center gap-2 text-sm sm:col-span-2">
             <Switch checked={form.enabled} onCheckedChange={(v) => set("enabled", !!v)} />
-            启用该凭据（关闭后 worker 不会看到）
+            Enable this credential (disabled credentials are hidden from workers)
           </label>
         </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
-            取消
+            Cancel
           </Button>
           <Button onClick={() => void save()} disabled={saving}>
-            {saving ? <Loader2Icon className="animate-spin" /> : <SaveIcon />} 保存
+            {saving ? <Loader2Icon className="animate-spin" /> : <SaveIcon />} Save
           </Button>
         </DialogFooter>
       </DialogContent>
